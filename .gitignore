@@ -1,0 +1,12 @@
+# Chaves secretas e credenciais
+.env
+
+# Pastas de mídia (vídeos brutos e editados)
+inputs/
+outputs/
+
+# Ambiente virtual e cache do Python
+venv/
+.venv/
+__pycache__/
+*.pyc
