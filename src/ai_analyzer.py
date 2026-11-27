@@ -1,5 +1,7 @@
+import os
 from openai import OpenAI
 from src.config import settings
+
 
 class AIAnalyzer:
     def __init__(self):
@@ -7,6 +9,23 @@ class AIAnalyzer:
             api_key=settings.OPENAI_API_KEY,
             base_url="https://api.groq.com/openai/v1"
         )
+
+    def transcrever_audio(self, caminho_audio: str) -> str:
+        """Transcreve o áudio usando whisper-large-v3-turbo via endpoint Groq."""
+        try:
+            with open(caminho_audio, "rb") as arquivo_audio:
+                transcricao = self.client.audio.transcriptions.create(
+                    file=(os.path.basename(caminho_audio), arquivo_audio),
+                    model="whisper-large-v3-turbo",
+                    language="pt",
+                    response_format="text",
+                )
+            if isinstance(transcricao, str):
+                return transcricao.strip()
+            return getattr(transcricao, "text", "").strip()
+        except Exception as e:
+            print(f"⚠️ Erro na transcrição Whisper: {e}")
+            return ""
 
     def gerar_estrategia_conteudo_dark(self, tema_video: str) -> str:
         prompt = f"""
