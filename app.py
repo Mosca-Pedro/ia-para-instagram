@@ -103,5 +103,16 @@ def descartar_video(video_id: str):
     item = storage.buscar_por_id(video_id)
     if not item:
         raise HTTPException(status_code=404, detail="Vídeo não encontrado.")
+
+    caminho_relativo = item.get("caminho_video_pronto")
+    if caminho_relativo:
+        caminho_alvo = os.path.abspath(caminho_relativo)
+        base_outputs = os.path.abspath("outputs")
+        if os.path.commonpath([base_outputs, caminho_alvo]) == base_outputs and os.path.isfile(caminho_alvo):
+            try:
+                os.remove(caminho_alvo)
+            except OSError:
+                pass
+
     storage.atualizar_status(video_id, "descartado")
     return RedirectResponse(url="/?msg=descartado", status_code=303)
